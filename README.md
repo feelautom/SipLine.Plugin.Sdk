@@ -10,7 +10,7 @@ The official SDK for developing plugins for **SipLine**, the professional SIP so
 
 ### 🌐 Official Website
 For more information, downloads, and documentation about the softphone itself, visit:
-**[https://sipline.feelautom.fr](https://sipline.feelautom.fr)**
+**[https://sipline.fr](https://sipline.fr)**
 
 ---
 
@@ -31,7 +31,7 @@ To start building a plugin, create a new **.NET 9.0 Windows Class Library** and 
 
 ```xml
 <ItemGroup>
-    <PackageReference Include="SipLine.Plugin.Sdk" Version="1.4.1" Private="false" ExcludeAssets="runtime" />
+    <PackageReference Include="SipLine.Plugin.Sdk" Version="1.5.0" Private="false" ExcludeAssets="runtime" />
 </ItemGroup>
 ```
 
@@ -196,7 +196,9 @@ SipLine supports three types of plugins, defined by the `LicenseType` property:
 
 3.  **Integrated:** Reserved for official built-in plugins. Do not use this type for your own plugins.
 
-Since SDK 1.4, any plugin can ask the user for rights with `context.RequestPermissionsAsync(...)`: call history, contacts (read only), call control, SIP line settings (`context.LineSettings`) and diagnostics (`context.Diagnostics`). SipLine shows one consent window and stores the choice; a commercial plugin keeps its call history, contacts and call control access without asking. A plugin that listens on a port must bind to `PluginLoopback.Address` only and protect its clients with `PluginPairingToken`. See [PLUGIN-API-REFERENCE.md](PLUGIN-API-REFERENCE.md), section "SDK 1.4: rights by consent, line settings and diagnostics".
+Since SDK 1.4.0, any plugin can ask the user for rights with `context.RequestPermissionsAsync(...)`: call history, contacts (read only), call control, SIP line settings (`context.LineSettings`) and diagnostics (`context.Diagnostics`). SipLine shows one consent window and stores the choice; a commercial plugin keeps its call history, contacts and call control access without asking. A plugin that listens on a port must bind to `PluginLoopback.Address` only and protect its clients with `PluginPairingToken`. See [PLUGIN-API-REFERENCE.md](PLUGIN-API-REFERENCE.md), section "SDK 1.4: rights by consent, line settings and diagnostics".
+
+Since SDK 1.5.0, a plugin that answers for the user can take calls during Do Not Disturb with `SipService.TakesCallInDnd`. SipLine then offers the call without ringing, and refuses it after 20 seconds without an answer. `AnswerCallAsync` throws `InvalidOperationException` when somebody else answered first.
 
 For commercial plugins, SipLine also supports:
 - `pluginId` check against `ISipLinePlugin.Id`

@@ -215,6 +215,8 @@ namespace SipLine.Plugin.Testing
             set { _isDndEnabled = value; OnDndChanged?.Invoke(value); }
         }
         private bool _isDndEnabled;
+        /// <summary>What the plugin answers for a Do Not Disturb call; the test calls it as SipLine would.</summary>
+        public Func<string, bool>? TakesCallInDnd { get; set; }
 
         public Task<bool> MakeCallAsync(string destination)
         {

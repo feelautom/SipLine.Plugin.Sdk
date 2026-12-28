@@ -1,6 +1,6 @@
 # SipLine Plugin SDK — API Reference
 
-> **SDK Version:** 1.4.1 · **Target:** .NET 9.0 Windows
+> **SDK Version:** 1.5.0 · **Target:** .NET 9.0 Windows
 
 This document is the complete API reference for the SipLine Plugin SDK. It covers every
 interface, method, property, and event exposed to plugins, along with the access level
@@ -215,6 +215,7 @@ Access via `context.SipService`.
 | `CurrentCall` | `CallInfo?` | Active call details | 🔒 (null) | ✅ ⭐ |
 | `SipUser` | `string?` | Logged-in SIP extension/number | 🔒 (null) | ✅ ⭐ |
 | `IsDndEnabled` | `bool` | Current Do Not Disturb state | 👁️ Read-only | ✅ ⭐ |
+| `TakesCallInDnd` | `Func<string, bool>?` | Since SDK 1.5: lets the plugin take a call that arrives during Do Not Disturb (`telephony.answer_call`) | 🔒 | ✅ ⭐ |
 
 ### Actions
 
@@ -587,12 +588,31 @@ in constant time. `PluginLoopback.IsLoopback(address)` tells whether a peer is l
 
 ---
 
+## SDK 1.5: calls during Do Not Disturb
+
+`SipService.TakesCallInDnd` lets a plugin that answers by itself, like an answering machine, take the calls that arrive
+during Do Not Disturb. SipLine gives the caller's number; the plugin returns `true` to take the call.
+
+- The call is then announced by `OnCallIncoming`, without ringing on the computer. It is refused if it is not answered
+  within 20 seconds.
+- Nothing on the computer shows such a call: its microphone and loudspeaker stay closed. Hold the line within 5 seconds of
+  the answer; SipLine hangs up as soon as the plugin gives it back.
+- Answer quickly and without waiting: the caller has not heard any ringing yet.
+- Set it back to `null`, the default, to leave these calls refused, and when the plugin shuts down.
+
+`AnswerCallAsync` throws `InvalidOperationException` when the call was not answered by this request: the user or another
+plugin answered first, the call is over, or the answer failed. The plugin must not act as if it had the line.
+
+An earlier SipLine refuses a plugin built with SDK 1.5: declare the first SipLine version that ships it as `minAppVersion`.
+
+---
+
 ## Testing
 
 Use the `SipLine.Plugin.Testing` NuGet package to write unit tests without running the host application.
 
 ```xml
-<PackageReference Include="SipLine.Plugin.Testing" Version="1.4.1" />
+<PackageReference Include="SipLine.Plugin.Testing" Version="1.5.0" />
 ```
 
 ```csharp

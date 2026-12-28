@@ -51,7 +51,7 @@ public sealed class PluginSipAccount
     /// <summary>SIP transport.</summary>
     public PluginSipTransport Transport { get; set; }
 
-    /// <summary>Registration expiry in seconds.</summary>
+    /// <summary>Registration expiry in seconds, 60 to 600 as accepted by the host.</summary>
     public int RegistrationExpirySeconds { get; set; }
 
     /// <summary>Whether encrypted media (SDES SRTP) is required for calls.</summary>
@@ -102,7 +102,11 @@ public sealed class PluginSipAccountUpdate
     /// <summary>New transport.</summary>
     public PluginSipTransport? Transport { get; set; }
 
-    /// <summary>New registration expiry, 60 to 3600 seconds.</summary>
+    /// <summary>
+    /// New registration expiry, 60 to 600 seconds. The host refuses any other value with an
+    /// <see cref="System.ArgumentException"/> and saves nothing (TKT-003021: aligned on the host contract
+    /// set by TKT-002190; this comment said 3600 before).
+    /// </summary>
     public int? RegistrationExpirySeconds { get; set; }
 
     /// <summary>Requires or stops requiring SRTP.</summary>

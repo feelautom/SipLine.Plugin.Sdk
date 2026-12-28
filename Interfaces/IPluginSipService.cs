@@ -60,8 +60,19 @@ namespace SipLine.Plugin.Sdk
         /// <summary>User's SIP extension/number</summary>
         string? SipUser { get; }
 
-        /// <summary>Do Not Disturb state. When true, incoming calls are rejected.</summary>
+        /// <summary>Do Not Disturb state. When true, incoming calls are rejected, unless <see cref="TakesCallInDnd"/> takes them.</summary>
         bool IsDndEnabled { get; set; }
+
+        /// <summary>
+        /// Lets a plugin that answers by itself, like an answering machine, take the calls that arrive during Do Not Disturb.
+        /// SipLine gives the caller's number; return true to take the call. It is then announced by
+        /// <see cref="OnCallIncoming"/>, without ringing on the computer, and refused if it is not answered within 20 seconds.
+        /// Nothing on the computer shows such a call, so its microphone and loudspeaker stay closed: hold the line within 5
+        /// seconds of the answer, and SipLine hangs up as soon as you give it back.
+        /// Answer quickly and without waiting: the caller has not heard any ringing yet. Set it to null, the default, to leave
+        /// these calls refused, and when your plugin shuts down. Requires feature: telephony.answer_call. SDK 1.5.0; ignored by an earlier SipLine.
+        /// </summary>
+        Func<string, bool>? TakesCallInDnd { get => null; set { } }
 
         #endregion
 
@@ -94,10 +105,12 @@ namespace SipLine.Plugin.Sdk
         Task SetHoldAsync(string callId, bool hold);
 
         /// <summary>
-        /// Transfers a call to another destination (Blind Transfer).
+        /// Transfers a call to another destination (Blind Transfer). The call ends in SipLine once the new party is connected;
+        /// a transfer that fails keeps it.
         /// </summary>
         /// <param name="callId">ID of the call to transfer</param>
         /// <param name="destination">Target number or extension</param>
+        /// <returns>A task completed at the end of the transfer: a little more than 2 minutes at most, while the new party rings.</returns>
         Task TransferCallAsync(string callId, string destination);
 
         /// <summary>
@@ -105,6 +118,10 @@ namespace SipLine.Plugin.Sdk
         /// Requires feature: telephony.answer_call.
         /// </summary>
         /// <param name="callId">ID of the incoming call to answer</param>
+        /// <exception cref="InvalidOperationException">
+        /// The call was not answered by this request: the user or another plugin answered first, the call is over, or the
+        /// answer failed. The plugin must not act as if it had the line. Thrown since SDK 1.5.0.
+        /// </exception>
         Task AnswerCallAsync(string callId);
 
         /// <summary>
