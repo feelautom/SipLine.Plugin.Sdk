@@ -60,7 +60,7 @@ namespace SipLine.Plugin.Sdk
         /// <summary>User's SIP extension/number</summary>
         string? SipUser { get; }
 
-        /// <summary>Do Not Disturb state. When true, incoming calls are rejected, unless <see cref="TakesCallInDnd"/> takes them.</summary>
+        /// <summary>Do Not Disturb state. When true, incoming calls are rejected, unless <see cref="ForwardsCallInDnd"/> or <see cref="TakesCallInDnd"/> takes them.</summary>
         bool IsDndEnabled { get; set; }
 
         /// <summary>
@@ -73,6 +73,18 @@ namespace SipLine.Plugin.Sdk
         /// these calls refused, and when your plugin shuts down. Requires feature: telephony.answer_call. SDK 1.5.0; ignored by an earlier SipLine.
         /// </summary>
         Func<string, bool>? TakesCallInDnd { get => null; set { } }
+
+        /// <summary>
+        /// Lets a plugin send to another number the calls that arrive during Do Not Disturb. SipLine gives the caller's number;
+        /// return the destination, or null to leave the call to <see cref="TakesCallInDnd"/> and to the usual refusal. SipLine
+        /// then answers without ringing, transfers, waits for the result and writes it in the history: your plugin has nothing
+        /// else to do, and no event announces the call. The operator may charge the call to the destination.
+        /// The destination is a telephone number: digits, an optional leading plus sign, and spaces, dots, dashes or
+        /// parentheses. Anything else, the number of the caller and the one of this line are ignored.
+        /// Answer quickly and without waiting. Set it to null, the default, when your plugin shuts down.
+        /// Requires feature: telephony.answer_call. SDK 1.6.0; ignored by an earlier SipLine.
+        /// </summary>
+        Func<string, string?>? ForwardsCallInDnd { get => null; set { } }
 
         #endregion
 

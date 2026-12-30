@@ -1,6 +1,6 @@
 # SipLine Plugin SDK — API Reference
 
-> **SDK Version:** 1.5.0 · **Target:** .NET 9.0 Windows
+> **SDK Version:** 1.6.0 · **Target:** .NET 9.0 Windows
 
 This document is the complete API reference for the SipLine Plugin SDK. It covers every
 interface, method, property, and event exposed to plugins, along with the access level
@@ -215,6 +215,7 @@ Access via `context.SipService`.
 | `CurrentCall` | `CallInfo?` | Active call details | 🔒 (null) | ✅ ⭐ |
 | `SipUser` | `string?` | Logged-in SIP extension/number | 🔒 (null) | ✅ ⭐ |
 | `IsDndEnabled` | `bool` | Current Do Not Disturb state | 👁️ Read-only | ✅ ⭐ |
+| `ForwardsCallInDnd` | `Func<string, string?>?` | Since SDK 1.6: lets the plugin send to another number a call that arrives during Do Not Disturb (`telephony.answer_call`) | 🔒 | ✅ ⭐ |
 | `TakesCallInDnd` | `Func<string, bool>?` | Since SDK 1.5: lets the plugin take a call that arrives during Do Not Disturb (`telephony.answer_call`) | 🔒 | ✅ ⭐ |
 
 ### Actions
@@ -588,6 +589,20 @@ in constant time. `PluginLoopback.IsLoopback(address)` tells whether a peer is l
 
 ---
 
+## SDK 1.6: forwarding calls during Do Not Disturb
+
+`SipService.ForwardsCallInDnd` lets a plugin send to another number the calls that arrive during Do Not Disturb. SipLine
+gives the caller's number; the plugin returns the destination, or `null` to leave the call to `TakesCallInDnd` and to the
+usual refusal.
+
+- SipLine answers without ringing, transfers the call, waits for the result and writes it in the history. The plugin has
+  nothing else to do, and no event announces the call.
+- The destination is a telephone number: digits, an optional leading plus sign, and spaces, dots, dashes or parentheses.
+  Anything else, the number of the caller and the one of this line are ignored.
+- The operator may charge the call to the destination.
+- Answer quickly and without waiting. Set it back to `null`, the default, when the plugin shuts down.
+- An earlier SipLine ignores it.
+
 ## SDK 1.5: calls during Do Not Disturb
 
 `SipService.TakesCallInDnd` lets a plugin that answers by itself, like an answering machine, take the calls that arrive
@@ -612,7 +627,7 @@ An earlier SipLine refuses a plugin built with SDK 1.5: declare the first SipLin
 Use the `SipLine.Plugin.Testing` NuGet package to write unit tests without running the host application.
 
 ```xml
-<PackageReference Include="SipLine.Plugin.Testing" Version="1.5.0" />
+<PackageReference Include="SipLine.Plugin.Testing" Version="1.6.0" />
 ```
 
 ```csharp
